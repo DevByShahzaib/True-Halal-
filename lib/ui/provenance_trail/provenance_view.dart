@@ -3,19 +3,29 @@ import 'package:get/get.dart';
 import '../../utils/assets.dart';
 import 'provenance_controller.dart';
 
-class ProvenanceView extends StatelessWidget {
-  final ProvenanceController controller = Get.put(ProvenanceController());
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import '../../utils/assets.dart';
+import 'provenance_controller.dart';
 
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import '../../utils/assets.dart';
+import 'provenance_controller.dart';
+
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import '../../utils/assets.dart';
+import 'provenance_controller.dart';
+
+class ProvenanceView extends StatelessWidget {
   ProvenanceView({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'Provenance Trail',
-          style: TextStyle(color: Colors.white),
-        ),
+        title: const Text('Provenance Trail', style: TextStyle(color: Colors.white)),
         backgroundColor: Colors.black,
         elevation: 0,
         leading: IconButton(
@@ -23,55 +33,73 @@ class ProvenanceView extends StatelessWidget {
           onPressed: () => Get.back(),
         ),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Batch Information
-            _buildBatchInfo(),
-            const SizedBox(height: 24),
+      body: GetBuilder<ProvenanceController>(builder: (controller) {
+        if (controller.isDataFetch) {
+          return const Center(child: CircularProgressIndicator());
+        }
 
-            // Process Steps
-            _buildProcessStep(
-                'Farm',
-                'Received: ${controller.batchData['farmReceived']}',
-                Assets.farmIcon),
-            _buildProcessStep(
-                'Slaughterhouse',
-                'Transferred: ${controller.batchData['slaughterhouseTransferred']}',
-                Assets.slaughterIcon),
-            _buildProcessStep(
-              'Distributor',
-              'Received: ${controller.batchData['distributorReceived']}',
-              Assets.distributorIcon,
-            ),
-            _buildProcessStep(
-                'Restaurant',
-                'Received: ${controller.batchData['restaurantReceived']}',
-                Assets.restaurantIcon),
+        if (controller.provenanceData.isEmpty) {
+          return const Center(child: Text("No Data Found"));
+        }
 
-            const SizedBox(height: 24),
+        final batch = controller.provenanceData[0];
+        final history = batch.transferHistory ?? [];
 
-            // View Transaction Link
-            GestureDetector(
-              onTap: controller.viewTransactionSnippet,
-              child: const Text(
-                'View on chain Transaction Snippet',
-                style: TextStyle(
-                  color: Colors.green,
-                  decoration: TextDecoration.underline,
-                  fontSize: 16,
-                ),
+        return SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildBatchInfo(batch),
+              const SizedBox(height: 24),
+
+              // Farm
+              _buildProcessStep(
+                controller,
+                title: 'Farm',
+                description: 'Received: ${controller.formatDate(history.isNotEmpty ? history[0].acceptedAt : "")}',
+                iconPath: Assets.farmIcon,
+                transferHash: history.isNotEmpty ? history[0].transferTransactionHash : null,
+                acceptHash: history.isNotEmpty ? history[0].acceptTransactionHash : null,
               ),
-            ),
-          ],
-        ),
-      ),
+
+              // Slaughterhouse
+              _buildProcessStep(
+                controller,
+                title: 'Slaughterhouse',
+                description: 'Transferred: ${controller.formatDate(history.isNotEmpty ? history[0].assignedAt : "")}',
+                iconPath: Assets.slaughterIcon,
+                transferHash: history.isNotEmpty ? history[0].transferTransactionHash : null,
+                acceptHash: history.isNotEmpty ? history[0].acceptTransactionHash : null,
+              ),
+
+              // Distributor
+              _buildProcessStep(
+                controller,
+                title: 'Distributor',
+                description: 'Received: ${controller.formatDate(history.length > 1 ? history[1].acceptedAt : "")}',
+                iconPath: Assets.distributorIcon,
+                transferHash: history.length > 1 ? history[1].transferTransactionHash : null,
+                acceptHash: history.length > 1 ? history[1].acceptTransactionHash : null,
+              ),
+
+              // Restaurant
+              _buildProcessStep(
+                controller,
+                title: 'Restaurant',
+                description: 'Received: ${controller.formatDate(history.length > 1 ? history[1].acceptedAt : "")}',
+                iconPath: Assets.restaurantIcon,
+                transferHash: history.length > 1 ? history[1].transferTransactionHash : null,
+                acceptHash: history.length > 1 ? history[1].acceptTransactionHash : null,
+              ),
+            ],
+          ),
+        );
+      }),
     );
   }
 
-  Widget _buildBatchInfo() {
+  Widget _buildBatchInfo(batch) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -79,116 +107,102 @@ class ProvenanceView extends StatelessWidget {
         border: Border.all(color: Colors.grey[300]!),
         borderRadius: BorderRadius.circular(8),
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Batch ID: ${controller.batchData['batchId']}',
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text.rich(
-                TextSpan(
-                  text: 'Meat Type: ',
-                  style: const TextStyle(fontSize: 16),
-                  children: [
-                    TextSpan(
-                      text: controller.batchData['meatType'],
-                      style: const TextStyle(
-                        color: Colors.green,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              Text('Batch ID: ${batch.batchNumber ?? 'N/A'}',
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              _verifiedBadge(),
             ],
           ),
-          Container(
-            margin: const EdgeInsets.all(8),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: Colors.green,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: const Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.verified, color: Colors.white, size: 16),
-                SizedBox(width: 4),
-                Text(
-                  'Verified',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ],
-            ),
-          ),
+          const SizedBox(height: 8),
+          Text.rich(TextSpan(
+            text: 'Meat Type: ',
+            style: const TextStyle(fontSize: 16),
+            children: [
+              TextSpan(
+                text: batch.animalType ?? 'N/A',
+                style: const TextStyle(color: Colors.green, fontWeight: FontWeight.bold),
+              ),
+            ],
+          )),
         ],
       ),
     );
   }
 
-  Widget _buildProcessStep(String title, String description, String iconPath) {
+  Widget _buildProcessStep(
+    ProvenanceController controller, {
+    required String title,
+    required String description,
+    required String iconPath,
+    String? transferHash,
+    String? acceptHash,
+  }) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Icon and Vertical Line Container
         Column(
           children: [
-            Container(
-                width: 24,
-                height: 24,
-                decoration: const BoxDecoration(
-                    // color: Colors.green,
-                    // shape: BoxShape.circle,
-                    ),
-                child: Image.asset(iconPath)),
-            Container(
-              width: 2,
-              height: 40,
-              color: Colors.grey[300],
-              margin: const EdgeInsets.symmetric(vertical: 2),
-            ),
+            SizedBox(width: 24, height: 24, child: Image.asset(iconPath)),
+            Container(width: 2, height: 110, color: Colors.grey[300], margin: const EdgeInsets.symmetric(vertical: 2)),
           ],
         ),
         const SizedBox(width: 16),
-
-        // Content
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black, // Changed to black
-                ),
-              ),
+              Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
               const SizedBox(height: 4),
-              Text(
-                description,
-                style: const TextStyle(
-                  fontSize: 14,
-                  color: Colors.green, // Subtitles in green color
-                ),
-              ),
+              Text(description, style: const TextStyle(fontSize: 14, color: Colors.green)),
+              const SizedBox(height: 12),
+              
+              if (transferHash != null && transferHash != "null" && transferHash != "") 
+                _blockchainButton("View Transfer on Blockchain", transferHash, controller),
+              
+              const SizedBox(height: 8),
+              
+              if (acceptHash != null && acceptHash != "null" && acceptHash != "")
+                _blockchainButton("View Acceptance on Blockchain", acceptHash, controller),
+              
               const SizedBox(height: 16),
             ],
           ),
         ),
       ],
+    );
+  }
+
+  Widget _blockchainButton(String label, String hash, ProvenanceController controller) {
+    return GestureDetector(
+      onTap: () => controller.launchBlockchainUrl(hash),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.link, size: 16, color: Colors.blue),
+          const SizedBox(width: 5),
+          Text(label, style: const TextStyle(color: Colors.blue, fontSize: 13, decoration: TextDecoration.underline)),
+        ],
+      ),
+    );
+  }
+
+  Widget _verifiedBadge() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(color: Colors.green, borderRadius: BorderRadius.circular(16)),
+      child: const Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.verified, color: Colors.white, size: 16),
+          SizedBox(width: 4),
+          Text('Verified', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
+        ],
+      ),
     );
   }
 }

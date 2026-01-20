@@ -99,7 +99,6 @@ class NavigationView extends StatelessWidget {
 
 // ---------------- SAMPLE SCREENS ----------------
 
-
 class Favorites extends StatelessWidget {
   const Favorites({super.key});
 

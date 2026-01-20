@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:true_halal/services/storage_services/local_storage_services.dart';
 import '../../utils/app_colors.dart';
 import 'profile_controller.dart';
 
@@ -27,42 +29,34 @@ class ProfileView extends GetView<ProfileController> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 // Avatar
-                Stack(
-                  alignment: Alignment.topRight,
-                  children: [
-                    CircleAvatar(
-                      radius: 45,
-                      backgroundImage: AssetImage("assets/profile.jpg"),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.all(5),
-                      decoration: BoxDecoration(
-                          color: Colors.black, shape: BoxShape.circle),
-                      child:
-                          const Icon(Icons.edit, size: 14, color: Colors.white),
-                    ),
-                  ],
+
+                CircleAvatar(
+                  radius: 45,
+                  child: Icon(Icons.person, size: 50.r),
                 ),
 
                 const SizedBox(height: 12),
 
                 // Name
-                Obx(() => Text(
-                      controller.username.value,
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    )),
+                Text(
+                  // controller.username.value,
+                  LocalStorage.getString(LocalStorageKeys.userName) ??
+                      "Shahzaib Khan",
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
 
                 // Handle
-                Obx(() => Text(
-                      controller.handle.value,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        color: Colors.grey,
-                      ),
-                    )),
+                Text(
+                  LocalStorage.getString(LocalStorageKeys.userEmail) ??
+                      "Shahzaib@uok.com",
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: Colors.grey,
+                  ),
+                ),
 
                 const SizedBox(height: 20),
 

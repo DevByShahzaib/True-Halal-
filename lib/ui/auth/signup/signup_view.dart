@@ -104,11 +104,12 @@ class SignupView extends StatelessWidget {
                     Button(
                         title: "Sign Up",
                         onPressed: () {
+                          ctr.signUpRequest();
                           // ScaffoldMessenger.of(context).showSnackBar(
                           //     Utils.customSnackBar(
                           //         title: "Email and Password are required",
                           //         color: Colors.red));
-                          Get.to(VerificationView());
+                          // Get.to(VerificationView());
                         }),
                     SizedBox(height: 25),
                     Align(

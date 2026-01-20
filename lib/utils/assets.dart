@@ -32,4 +32,5 @@ class Assets {
 
   // lottie
   static const String emptyCart = "assets/lottie/empty_cart.json";
+  static const String noData = "assets/lottie/no_data.json";
 }

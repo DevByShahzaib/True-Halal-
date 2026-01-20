@@ -15,7 +15,8 @@ import '../../../utils/utils.dart';
 import 'verification_controller.dart';
 
 class VerificationView extends StatelessWidget {
-  const VerificationView({super.key});
+  final String email;
+  const VerificationView({super.key, required this.email});
 
   @override
   Widget build(BuildContext context) {
@@ -60,10 +61,10 @@ class VerificationView extends StatelessWidget {
                     SizedBox(height: 15),
                     SizedBox(
                       height: 65.h,
-                      width: 300.w,
+                      width: 340.w,
                       child: Pinput(
-                        controller: TextEditingController(),
-                        length: 4,
+                        controller: ctr.otpController,
+                        length: 6,
                         cursor: Padding(
                           padding: const EdgeInsets.symmetric(vertical: 8.0),
                           child: VerticalDivider(
@@ -137,10 +138,7 @@ class VerificationView extends StatelessWidget {
                     Button(
                         title: "Continue",
                         onPressed: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                              Utils.customSnackBar(
-                                  title: "Favorite feature is not working",
-                                  color: Colors.red));
+                          ctr.otpVerification(email: email);
                         })
                   ],
                 ),

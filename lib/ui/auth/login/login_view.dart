@@ -67,12 +67,8 @@ class LoginView extends StatelessWidget {
                     SizedBox(height: 20),
                     Button(
                         title: "Login",
-                        onPressed: () {
-                          // ScaffoldMessenger.of(context).showSnackBar(
-                          //     Utils.customSnackBar(
-                          //         title: "Email and Password are required",
-                          //         color: Colors.red));
-                          Get.offAll(WelcomeView());
+                        onPressed: () async{
+                         await ctr.logIn();
                         }),
                     SizedBox(height: 15),
                     Align(

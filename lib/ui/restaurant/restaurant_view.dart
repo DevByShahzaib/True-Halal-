@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:true_halal/models/nearest_restaurants_model.dart';
+import 'package:true_halal/ui/provenance_trail/provenance_controller.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_text_styles.dart';
 import '../provenance_trail/provenance_view.dart';
 import 'restaurant_controller.dart';
 
 class RestaurantView extends StatelessWidget {
+  final NearestRestaurantsModel singleResData;
   final RestaurantController controller = Get.put(RestaurantController());
 
-  RestaurantView({super.key});
+  RestaurantView({super.key, required this.singleResData});
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +44,8 @@ class RestaurantView extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        controller.restaurant['name']!,
+                        // controller.restaurant['name']!,
+                        singleResData.name ?? '',
                         style: const TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
@@ -53,18 +57,31 @@ class RestaurantView extends StatelessWidget {
                         height: 30.h,
                         decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(25.r),
-                            border: Border.all(color: AppColors.greenColor),
+                            border: Border.all(
+                                color: singleResData.verificationStatus ==
+                                        "verified"
+                                    ? AppColors.greenColor
+                                    : Colors.red),
                             color: AppColors.greyColor.withOpacity(0.15)),
                         child: Text(
-                          "Verified",
-                          style: AppTextStyles.mont400green10,
+                          singleResData.verificationStatus ?? '',
+                          style: singleResData.verificationStatus == "verified"
+                              ? AppTextStyles.mont400green10
+                              : AppTextStyles.mont400green10
+                                  .copyWith(color: Colors.red),
                         ),
                       )
                     ],
                   ),
                   SizedBox(height: 20.h),
                   InkWell(
-                      onTap: () {
+                      onTap: () async {
+                        final proCtr = Get.isRegistered<ProvenanceController>()
+                            ? Get.find<ProvenanceController>()
+                            : Get.put(ProvenanceController());
+
+                        await proCtr.getProvenanceTrail(
+                            resId: singleResData.id.toString());
                         Get.to(ProvenanceView());
                       },
                       child: Text("View Provenance Trail",
@@ -76,13 +93,12 @@ class RestaurantView extends StatelessWidget {
                   _buildSectionTitle('Overview'),
                   const SizedBox(height: 16),
 
+                  _buildDetailRow('Address:', singleResData.address ?? ''),
                   _buildDetailRow(
-                      'Address:', controller.restaurant['address']!),
-                  _buildDetailRow(
-                      'Contact:', controller.restaurant['contact']!),
+                      'Contact:', singleResData.contactEmail ?? '---'),
                   _buildDetailRow('Hours:', controller.restaurant['hours']!),
                   _buildDetailRow(
-                      'Cuisine:', controller.restaurant['cuisine']!),
+                      'Cuisine:', singleResData.cuisine?.join(", ") ?? ''),
 
                   const SizedBox(height: 16),
                   _buildSectionTitle('About:'),
@@ -92,10 +108,7 @@ class RestaurantView extends StatelessWidget {
                     color: Colors.grey[300],
                   ),
                   const SizedBox(height: 8),
-                  Text(
-                      """Spice Heaven is a vibrant, flavor-packed dish known for its rich blend of aromatic spices and colorful ingredients.
-It delivers a perfect balance of heat, depth, and fragrance that excites the senses.
-A true delight for spice lovers, it turns every bite into a warm, comforting, and unforgettable experience.""",
+                  Text("""${singleResData.description ?? '----'}""",
                       style:
                           AppTextStyles.pop400grey8.copyWith(fontSize: 10.sp))
                 ],
